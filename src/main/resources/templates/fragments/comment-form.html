@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit Comment')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <section class="post-detail">
+        <h1>Edit comment</h1>
+        <form th:action="@{/comments/{id}/edit(id=${comment.id})}"
+              th:object="${commentForm}" method="post">
+            <div class="field">
+                <label for="name">Name</label>
+                <input class="input" id="name" type="text" th:field="*{name}" required>
+                <small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
+            </div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input class="input" id="email" type="email" th:field="*{email}" required>
+                <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+            </div>
+            <div class="field">
+                <label for="comment">Comment</label>
+                <textarea class="input" id="comment" th:field="*{comment}" rows="5" required></textarea>
+                <small class="field-error" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}"></small>
+            </div>
+            <div class="actions">
+                <button class="btn" type="submit">Save changes</button>
+                <a class="btn btn-secondary"
+                   th:href="@{/posts/{postId}(postId=${comment.postId})}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

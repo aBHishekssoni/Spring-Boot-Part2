@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+
+<nav th:fragment="navbar">
+
+    <a th:href="@{/}">Home</a>
+
+    <!-- Logged-in user -->
+    <div sec:authorize="isAuthenticated()">
+
+        <span>
+            Welcome,
+            <span sec:authentication="name"></span>
+        </span>
+
+        <a th:href="@{/newpost}">Create Post</a>
+
+        <form th:action="@{/logout}"
+              method="post"
+              style="display: inline;">
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Guest user -->
+    <div sec:authorize="isAnonymous()">
+
+        <a th:href="@{/login}">Login</a>
+        <a th:href="@{/register}">Register</a>
+
+    </div>
+
+</nav>
+
+</body>
+</html>

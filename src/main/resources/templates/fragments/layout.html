@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | My Blog Application'">My Blog Application</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="site-header" th:fragment="header">
+    <a class="site-title" th:href="@{/}">My Blog Application</a>
+    <nav class="site-nav">
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/newpost}">Create Post</a>
+    </nav>
+</header>
+</body>
+</html>

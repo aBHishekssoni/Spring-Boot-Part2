@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Post Form')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <section class="post-detail">
+        <h1 th:text="${editMode ? 'Edit Post' : 'Create New Post'}">Create New Post</h1>
+
+        <form th:object="${postForm}"
+              th:action="${editMode ? '/edit/' + postId : '/newpost'}"
+              method="post">
+
+            <div class="field">
+                <label for="title">Post title</label>
+                <input class="input" id="title" type="text" th:field="*{title}" maxlength="200" required>
+                <small class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></small>
+            </div>
+
+<!--            <div class="field">-->
+<!--                <label for="authorId">Author</label>-->
+<!--                <select class="input" id="authorId" th:field="*{authorId}" required>-->
+<!--                    <option value="">Select author</option>-->
+<!--                    <option th:each="user : ${users}" th:value="${user.id}" th:text="${user.name}"></option>-->
+<!--                </select>-->
+<!--                <small class="field-error" th:if="${#fields.hasErrors('authorId')}" th:errors="*{authorId}"></small>-->
+<!--            </div>-->
+
+            <div class="field">
+                <label for="publishedAt">Published date and time</label>
+                <input class="input" id="publishedAt" type="datetime-local" th:field="*{publishedAt}">
+                <small>Leave empty to use the current date and time when publishing.</small>
+            </div>
+
+            <div class="field">
+                <label for="content">Post content</label>
+                <textarea class="input" id="content" th:field="*{content}" rows="12"
+                          placeholder="Write your complete blog post here..." required></textarea>
+                <small class="field-error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></small>
+            </div>
+
+            <div class="field">
+                <label for="tagNames">Tags</label>
+                <input class="input" id="tagNames" type="text" th:field="*{tagNames}"
+                       placeholder="Java, Spring Boot, Hibernate">
+                <small>Enter multiple tags separated by commas. New tags are created automatically.</small>
+            </div>
+
+            <div class="field">
+                <label class="checkbox-label">
+                    <input type="checkbox" th:field="*{published}">
+                    Publish this post
+                </label>
+            </div>
+
+            <div class="actions">
+                <button class="btn" type="submit"
+                        th:text="${editMode ? 'Update Post' : 'Create Post'}">Save Post</button>
+                <a class="btn btn-secondary" th:href="@{/}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

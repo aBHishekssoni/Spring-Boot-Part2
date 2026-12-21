@@ -1,0 +1,429 @@
+
+/* General */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #222;
+    background: #fff;
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 20px;
+}
+
+/* Header */
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #ddd;
+}
+
+.site-title {
+    font-size: 22px;
+    font-weight: bold;
+    color: #222;
+    text-decoration: none;
+}
+
+.site-nav {
+    display: flex;
+    gap: 15px;
+}
+
+/* Links */
+a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Posts */
+.post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 20px;
+}
+/* Prevent blog content from overflowing cards */
+
+.post-card,
+.post-detail,
+.comment-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.post-card h2,
+.post-card p,
+.post-content,
+.excerpt,
+.comment-text {
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
+}
+
+.post-card,
+.post-detail,
+.comment-card,
+.comment-form-section {
+    padding: 15px;
+    border: 1px solid #ddd;
+    margin-bottom: 15px;
+}
+
+.post-meta {
+    color: #666;
+    font-size: 14px;
+    margin: 10px 0;
+}
+
+.post-content {
+    margin-top: 20px;
+    white-space: pre-wrap;
+}
+
+/* Forms */
+.field {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.input {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font: inherit;
+}
+
+textarea {
+    resize: vertical;
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 9px 14px;
+    border: 1px solid #2563eb;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    font: inherit;
+    text-decoration: none;
+}
+
+.btn-danger {
+    background: #dc2626;
+    border-color: #dc2626;
+}
+
+.btn-secondary {
+    background: #666;
+    border-color: #666;
+}
+
+/* Tags */
+.post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.tag {
+    padding: 4px 9px;
+    border: 1px solid #ccc;
+    font-size: 13px;
+}
+
+/* Post status */
+.post-status {
+    display: inline-block;
+    margin: 8px 0;
+    font-size: 13px;
+}
+
+/* Search and filters */
+.filter-section {
+    margin: 20px 0;
+}
+
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: end;
+}
+
+.filter-form .field {
+    flex: 1 1 160px;
+}
+
+.filter-form .filter-wide {
+    flex-basis: 100%;
+}
+
+.filter-actions,
+.actions,
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+/* Comments */
+.comments-section {
+    margin-top: 30px;
+}
+
+.comment-text {
+    white-space: pre-wrap;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.field-error {
+    display: block;
+    color: red;
+    font-size: 13px;
+}
+
+.pagination {
+    justify-content: center;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .site-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+
+/* Login and Register pages */
+
+.auth-container {
+    width: 100%;
+    max-width: 400px;
+    margin: 50px auto;
+    padding: 25px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.auth-container h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.auth-container .form-group {
+    margin-bottom: 15px;
+}
+
+.auth-container label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.auth-container input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.auth-container button,
+.logout-btn {
+    padding: 9px 16px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.auth-container button:hover,
+.logout-btn:hover {
+    background: #1d4ed8;
+}
+
+.auth-container a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.auth-container a:hover {
+    text-decoration: underline;
+}
+
+.auth-error {
+    color: #dc2626;
+    margin-top: 5px;
+    font-size: 14px;
+}
+
+/* Navbar authentication buttons */
+
+.auth-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.auth-links a {
+    text-decoration: none;
+    color: #2563eb;
+}
+
+.auth-links form {
+    display: inline;
+}
+
+.logout-btn {
+    background: #dc2626;
+}
+
+.logout-btn:hover {
+    background: #b91c1c;
+}
+.auth-container {
+    max-width: 400px;
+    margin: 60px auto;
+    padding: 25px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.auth-container h2 {
+    margin-top: 0;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.auth-container button {
+    width: 100%;
+    padding: 10px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.auth-container button:hover {
+    background: #1d4ed8;
+}
+
+.auth-container a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.auth-container a:hover {
+    text-decoration: underline;
+}
+
+.auth-message {
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.auth-error {
+    color: #dc2626;
+}
+
+.auth-success {
+    color: #15803d;
+}
+
+
+.logout-btn {
+    padding: 8px 14px;
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: #b91c1c;
+}
+
+.auth-links {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin: 10px 0 20px;
+}
+
+.auth-links a {
+    margin-left: 12px;
+    text-decoration: none;
+    color: #2563eb;
+}
+
+.logout-btn {
+    margin-left: 12px;
+    padding: 7px 14px;
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: #b91c1c;
+}
