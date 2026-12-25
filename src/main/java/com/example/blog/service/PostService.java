@@ -214,8 +214,22 @@ public class PostService {
 
         Post post = new Post();
 
-        // Automatically assign the logged-in user as author
-        User author = authorizationService.getCurrentUser();
+        User author;
+
+        if (authorizationService.isAdmin()
+                && form.getAuthorId() != null) {
+
+            // Admin can select the author.
+            author = userRepository.findById(form.getAuthorId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Author was not found"));
+
+        } else {
+
+            // Normal users create posts under their own account.
+            // If an admin does not select an author, use the admin account.
+            author = authorizationService.getCurrentUser();
+        }
 
         applyForm(post, form, author);
 
@@ -226,7 +240,6 @@ public class PostService {
         return toResponseDto(postRepository.save(post));
     }
 
-
     @Transactional
     public PostResponseDto updatePost(Long id, PostFormDto form) {
 
@@ -235,22 +248,23 @@ public class PostService {
                         new ResourceNotFoundException(
                                 "Post " + id + " was not found"));
 
-        // Author can update only their own post.
-        // Admin can update any post.
+        // Admin can edit any post; an author can edit only their own post.
         authorizationService.checkPostPermission(post);
 
         User author;
 
-        if (authorizationService.isAdmin()) {
+        if (authorizationService.isAdmin()
+                && form.getAuthorId() != null) {
 
-            // Admin may change the author.
+            // Admin selected a new author.
             author = userRepository.findById(form.getAuthorId())
                     .orElseThrow(() ->
                             new ResourceNotFoundException("Author was not found"));
 
         } else {
 
-            // An author cannot change ownership through submitted form data.
+            // Preserve the existing author if no author was submitted.
+            // This also prevents normal authors from changing ownership.
             author = post.getUser();
         }
 
@@ -260,7 +274,6 @@ public class PostService {
 
         return toResponseDto(postRepository.save(post));
     }
-
 
 
     @Transactional
@@ -281,11 +294,8 @@ public class PostService {
     private void applyForm(Post post, PostFormDto form, User author) {
 
         post.setTitle(form.getTitle().trim());
-
         post.setContent(form.getContent().trim());
-
         post.setExcerpt(generateExcerpt(form.getContent()));
-
         post.setUser(author);
 
         post.setPublished(Boolean.TRUE.equals(form.getPublished()));
@@ -298,7 +308,6 @@ public class PostService {
 
         post.setPublishedAt(publishDate);
     }
-
 
 
 

@@ -38,7 +38,8 @@ public class BlogAuthorizationService {
 
         return userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Logged-in user was not found"));
+                        new ResourceNotFoundException(
+                                "Logged-in user was not found"));
     }
 
     public boolean isAdmin() {
@@ -47,22 +48,24 @@ public class BlogAuthorizationService {
                 SecurityContextHolder.getContext().getAuthentication();
 
         return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken)
                 && authentication.getAuthorities().stream()
                 .anyMatch(authority ->
-                        authority.getAuthority().equals("ROLE_ADMIN"));
+                        "ROLE_ADMIN".equals(authority.getAuthority()));
     }
-
 
     public void checkPostPermission(Post post) {
 
-        // Admin can manage every post
+        // Admin can manage every post.
         if (isAdmin()) {
             return;
         }
 
+        // Other users must be logged in.
         User currentUser = getCurrentUser();
 
-        // Check whether the logged-in user owns this post
+        // Only the owner can manage their post.
         if (post.getUser() == null
                 || !Objects.equals(
                 post.getUser().getId(),

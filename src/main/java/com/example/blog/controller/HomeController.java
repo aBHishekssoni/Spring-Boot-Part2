@@ -1,4 +1,3 @@
-
 package com.example.blog.controller;
 
 import com.example.blog.dto.CommentFormDto;
@@ -17,6 +16,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -36,10 +36,11 @@ public class HomeController {
     private final UserRepository userRepository;
     private final TagRepository tagRepository;
 
-    public HomeController(PostService postService,
-                          CommentService commentService,
-                          UserRepository userRepository,
-                          TagRepository tagRepository) {
+    public HomeController(
+            PostService postService,
+            CommentService commentService,
+            UserRepository userRepository,
+            TagRepository tagRepository) {
 
         this.postService = postService;
         this.commentService = commentService;
@@ -108,12 +109,14 @@ public class HomeController {
 
     // SHOW CREATE POST FORM
     @GetMapping("/newpost")
-    public String showPostForm(Model model) {
+    public String showPostForm(
+            Model model,
+            Authentication authentication) {
 
         model.addAttribute("postForm", new PostFormDto());
         model.addAttribute("editMode", false);
 
-        addUsers(model);
+        addUsersForAdmin(model, authentication);
 
         return "post-form";
     }
@@ -123,12 +126,13 @@ public class HomeController {
     public String createPost(
             @Valid @ModelAttribute("postForm") PostFormDto form,
             BindingResult bindingResult,
-            Model model) {
+            Model model,
+            Authentication authentication) {
 
         if (bindingResult.hasErrors()) {
 
             model.addAttribute("editMode", false);
-            addUsers(model);
+            addUsersForAdmin(model, authentication);
 
             return "post-form";
         }
@@ -142,9 +146,10 @@ public class HomeController {
     @GetMapping("/edit/{id}")
     public String showEditForm(
             @PathVariable Long id,
-            Model model) {
+            Model model,
+            Authentication authentication) {
 
-        // Check ownership before displaying the edit form
+        // Check whether the current user can edit this post.
         postService.checkEditPermission(id);
 
         PostResponseDto post = postService.getPost(id);
@@ -153,7 +158,7 @@ public class HomeController {
         model.addAttribute("editMode", true);
         model.addAttribute("postId", id);
 
-        addUsers(model);
+        addUsersForAdmin(model, authentication);
 
         return "post-form";
     }
@@ -164,13 +169,15 @@ public class HomeController {
             @PathVariable Long id,
             @Valid @ModelAttribute("postForm") PostFormDto form,
             BindingResult bindingResult,
-            Model model) {
+            Model model,
+            Authentication authentication) {
 
         if (bindingResult.hasErrors()) {
 
             model.addAttribute("editMode", true);
             model.addAttribute("postId", id);
-            addUsers(model);
+
+            addUsersForAdmin(model, authentication);
 
             return "post-form";
         }
@@ -214,13 +221,28 @@ public class HomeController {
         return PageRequest.of(safePage, PAGE_SIZE, postSort);
     }
 
-    // ADD USERS TO MODEL
-    private void addUsers(Model model) {
+    // ADD AUTHOR LIST ONLY FOR ADMINS
+    private void addUsersForAdmin(
+            Model model,
+            Authentication authentication) {
 
-        model.addAttribute("users",
-                userRepository.findAllByOrderByNameAsc());
+        if (isAdminUser(authentication)) {
+            model.addAttribute(
+                    "users",
+                    userRepository.findAllByOrderByNameAsc()
+            );
+        }
     }
 
+    private boolean isAdminUser(Authentication authentication) {
+
+        return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken)
+                && authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        "ROLE_ADMIN".equals(authority.getAuthority()));
+    }
 
     // CONVERT RESPONSE DTO TO FORM DTO
     private PostFormDto toFormDto(PostResponseDto post) {
@@ -229,7 +251,10 @@ public class HomeController {
 
         form.setTitle(post.getTitle());
         form.setContent(post.getContent());
+
+        // Important: prepopulate the existing author for admin editing.
         form.setAuthorId(post.getAuthorId());
+
         form.setPublishedAt(post.getPublishedAt());
         form.setPublished(post.getPublished());
         form.setTagNames(String.join(", ", post.getTags()));
@@ -241,10 +266,7 @@ public class HomeController {
     @ModelAttribute("currentUserName")
     public String getCurrentUserName(Authentication authentication) {
 
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || "anonymousUser".equals(authentication.getName())) {
-
+        if (!isLoggedIn(authentication)) {
             return null;
         }
 
@@ -257,10 +279,7 @@ public class HomeController {
     @ModelAttribute("currentUserId")
     public Long getCurrentUserId(Authentication authentication) {
 
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || "anonymousUser".equals(authentication.getName())) {
-
+        if (!isLoggedIn(authentication)) {
             return null;
         }
 
@@ -272,24 +291,32 @@ public class HomeController {
     // CHECK WHETHER LOGGED-IN USER IS ADMIN
     @ModelAttribute("isAdmin")
     public boolean isAdmin(Authentication authentication) {
-
-        return authentication != null
-                && authentication.getAuthorities().stream()
-                .anyMatch(authority ->
-                        authority.getAuthority().equals("ROLE_ADMIN"));
+        return isAdminUser(authentication);
     }
 
+    // CHECK WHETHER A USER IS LOGGED IN
+    @ModelAttribute("isAuthenticated")
+    public boolean isAuthenticated(Authentication authentication) {
+        return isLoggedIn(authentication);
+    }
+
+    // GET LOGGED-IN USER'S EMAIL
     @ModelAttribute("currentUserEmail")
     public String getCurrentUserEmail(Authentication authentication) {
 
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || "anonymousUser".equals(authentication.getName())) {
+        if (!isLoggedIn(authentication)) {
             return null;
         }
 
         return userRepository.findByEmailIgnoreCase(authentication.getName())
                 .map(User::getEmail)
                 .orElse(null);
+    }
+
+    private boolean isLoggedIn(Authentication authentication) {
+
+        return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
     }
 }
